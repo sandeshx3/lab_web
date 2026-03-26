@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab 2 — Introduction to JavaScript</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border-bottom: 1px solid #334155;
+      padding: 24px 32px;
+    }
+
+    header h1 { font-size: 1.6rem; color: #f8fafc; }
+    header p  { font-size: 0.9rem; color: #94a3b8; margin-top: 4px; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 220px 1fr 1fr;
+      height: calc(100vh - 73px);
+    }
+
+    /* ── Sidebar ── */
+    nav {
+      background: #1e293b;
+      border-right: 1px solid #334155;
+      padding: 16px 0;
+      overflow-y: auto;
+    }
+
+    nav .section-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #64748b;
+      padding: 8px 16px 4px;
+    }
+
+    nav button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      color: #cbd5e1;
+      padding: 9px 16px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: background 0.15s, color 0.15s;
+      border-left: 3px solid transparent;
+    }
+
+    nav button:hover  { background: #273548; color: #f1f5f9; }
+    nav button.active {
+      background: #1e3a5f;
+      color: #60a5fa;
+      border-left-color: #3b82f6;
+      font-weight: 600;
+    }
+
+    /* ── Code panel ── */
+    .code-panel {
+      background: #0d1117;
+      border-right: 1px solid #334155;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      background: #161b22;
+      border-bottom: 1px solid #30363d;
+      padding: 10px 16px;
+      font-size: 0.8rem;
+      color: #8b949e;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot.red    { background: #ff5f57; }
+    .dot.yellow { background: #febc2e; }
+    .dot.green  { background: #28c840; }
+
+    pre {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      font-family: 'Cascadia Code', 'Fira Code', 'Courier New', monospace;
+      font-size: 0.82rem;
+      line-height: 1.7;
+      white-space: pre;
+      color: #c9d1d9;
+    }
+
+    /* syntax highlight classes */
+    .kw  { color: #ff7b72; }   /* keyword */
+    .fn  { color: #d2a8ff; }   /* function name */
+    .str { color: #a5d6ff; }   /* string */
+    .num { color: #79c0ff; }   /* number */
+    .cmt { color: #8b949e; font-style: italic; } /* comment */
+    .op  { color: #ff7b72; }   /* operator */
+    .var { color: #ffa657; }   /* variable */
+    .obj { color: #7ee787; }   /* object key */
+
+    /* ── Output panel ── */
+    .output-panel {
+      background: #0f172a;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .output-header {
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      padding: 10px 16px;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .run-btn {
+      background: #22c55e;
+      color: #fff;
+      border: none;
+      padding: 5px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 600;
+      transition: background 0.15s;
+    }
+    .run-btn:hover { background: #16a34a; }
+
+    #output {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      font-family: 'Cascadia Code', 'Fira Code', 'Courier New', monospace;
+      font-size: 0.82rem;
+      line-height: 1.8;
+    }
+
+    .log-line { color: #94a3b8; padding: 1px 0; }
+    .log-line.result { color: #7ee787; }
+    .log-line.title  { color: #60a5fa; font-weight: 700; margin-top: 10px; border-top: 1px solid #1e3a5f; padding-top: 8px; }
+    .log-line.warn   { color: #fbbf24; }
+    .log-line.error  { color: #f87171; }
+    .log-line.sep    { color: #334155; }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.65rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #1e3a5f;
+      color: #60a5fa;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Lab 2 — Introduction to JavaScript</h1>
+  <p>var · let · const · functions · arrow functions · objects · map · filter · spread</p>
+</header>
+
+<div class="layout">
+
+  <!-- ── Sidebar ── -->
+  <nav id="nav"></nav>
+
+  <!-- ── Code Viewer ── -->
+  <div class="code-panel">
+    <div class="panel-header">
+      <span class="dot red"></span>
+      <span class="dot yellow"></span>
+      <span class="dot green"></span>
+      <span id="file-label" style="margin-left:8px;">Select a topic →</span>
+    </div>
+    <pre id="code-view"><span class="cmt">// ← Select a topic from the sidebar to view its code</span></pre>
+  </div>
+
+  <!-- ── Output ── -->
+  <div class="output-panel">
+    <div class="output-header">
+      <span>▶ Console Output</span>
+      <button class="run-btn" onclick="runCurrent()">▶ Run</button>
+    </div>
+    <div id="output"><p class="log-line cmt">// Press ▶ Run to execute the selected topic</p></div>
+  </div>
+
+</div>
+
+<!-- Load topic modules -->
+<script src="js/01_var_let_const.js" defer></script>
+<script src="js/02_functions.js" defer></script>
+<script src="js/03_arrow_functions.js" defer></script>
+<script src="js/04_objects.js" defer></script>
+<script src="js/05_map.js" defer></script>
+<script src="js/06_filter.js" defer></script>
+<script src="js/07_spread.js" defer></script>
+<script src="js/app.js" defer></script>
+
+</body>
+</html>
